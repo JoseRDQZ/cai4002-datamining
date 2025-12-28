@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apriori Market Basket Explorer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/styles.css') }}"
+  />
+  <script
+    defer
+    src="{{ url_for('static', filename='js/app.js') }}"
+  ></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar__title">Apriori Market Basket Explorer</div>
+    <div class="top-bar__subtitle">
+      Part B – Visualizing frequent itemsets & association rules
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- LEFT: controls -->
+    <section class="panel panel--controls">
+      <h2 class="panel__title">1. Data & Parameters</h2>
+
+      <div class="panel__group">
+        <h3 class="panel__subtitle">Dataset (optional upload)</h3>
+        <p class="help-text">
+          By default, the app uses the bundled <code>products.csv</code> and
+          <code>sample_transactions.csv</code> in <code>/data</code>.
+          You can upload your own files to override them.
+        </p>
+
+        <form id="upload-form" class="form-section">
+          <label class="field">
+            <span class="field__label">Products CSV</span>
+            <input type="file" name="products" accept=".csv" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Transactions CSV</span>
+            <input type="file" name="transactions" accept=".csv" />
+          </label>
+
+          <button type="submit" class="btn btn--secondary">
+            Upload data
+          </button>
+          <span id="upload-status" class="status status--inline"></span>
+        </form>
+      </div>
+
+      <div class="panel__group">
+        <h3 class="panel__subtitle">Apriori parameters</h3>
+
+        <form id="run-form" class="form-section">
+          <label class="field">
+            <span class="field__label">Minimum support</span>
+            <input
+              id="min-support"
+              type="number"
+              step="0.01"
+              min="0"
+              max="1"
+              value="0.05"
+            />
+            <span class="field__hint">Fraction (e.g., 0.05 = 5%)</span>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Minimum confidence</span>
+            <input
+              id="min-confidence"
+              type="number"
+              step="0.01"
+              min="0"
+              max="1"
+              value="0.5"
+            />
+            <span class="field__hint">Fraction (e.g., 0.5 = 50%)</span>
+          </label>
+
+          <button type="submit" class="btn btn--primary">
+            Run Apriori
+          </button>
+          <span id="run-status" class="status status--inline"></span>
+        </form>
+      </div>
+
+      <div class="panel__group">
+        <h3 class="panel__subtitle">Run summary</h3>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-card__label">Products</div>
+            <div id="summary-products" class="summary-card__value">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Transactions</div>
+            <div id="summary-transactions" class="summary-card__value">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Min support</div>
+            <div id="summary-min-support" class="summary-card__value">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Min confidence</div>
+            <div id="summary-min-confidence" class="summary-card__value">–</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Runtime (ms)</div>
+            <div id="summary-runtime" class="summary-card__value">–</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: results -->
+    <section class="panel panel--results">
+      <h2 class="panel__title">2. Results</h2>
+
+      <div id="empty-state" class="empty-state">
+        <p>No results yet.</p>
+        <p class="help-text">
+          Upload data (optional), choose support/confidence, and click
+          <strong>Run Apriori</strong>.
+        </p>
+      </div>
+
+      <section id="itemsets-section" class="results-section is-hidden">
+        <div class="results-section__header">
+          <h3>Frequent itemsets</h3>
+          <p class="help-text">
+            Grouped by itemset size <code>k</code>. Support is computed as
+            <code>count / transactions</code>.
+          </p>
+        </div>
+        <div id="itemsets-container"></div>
+      </section>
+
+      <section id="rules-section" class="results-section is-hidden">
+        <div class="results-section__header">
+          <h3>Association rules</h3>
+          <p class="help-text">
+            Rules sorted by confidence (and then support). Format:
+            <code>A, B ⇒ C</code>.
+          </p>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="rules-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Rule</th>
+                <th>Support</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="rules-body">
+              <!-- filled by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="metrics-section" class="results-section is-hidden">
+        <div class="results-section__header">
+          <h3>Apriori metrics</h3>
+          <p class="help-text">
+            Extra diagnostics from the algorithm (candidate counts, pruned
+            candidates, etc.).
+          </p>
+        </div>
+
+        <div id="metrics-container" class="metrics-list">
+          <!-- filled by JS -->
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>CS Data Mining – Apriori Demo</span>
+    <span class="footer__hint">
+      Backend: Part A (Python) · Frontend: Part B (this UI)
+    </span>
+  </footer>
+</body>
+</html>

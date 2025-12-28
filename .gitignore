@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+.venv/
+venv/
+
+# VS Code
+.vscode/
+
+# Flask / cache
+.pytest_cache/
+instance/
+
+# Logs
+*.log
